@@ -153,6 +153,9 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .connect-github-card small { color: var(--muted); font-size: 11px; }
 .connect-github-card > svg:last-child { color: var(--accent); }
 .onboarding-repos { display: grid; gap: 8px; margin-top: 25px; }
+.onboarding-repo-heading { display: flex; align-items: center; justify-content: space-between; margin-top: 25px; color: var(--soft); font-size: 10px; letter-spacing: .1em; }
+.onboarding-repo-heading button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--muted); font-size: 11px; letter-spacing: 0; }
+.onboarding-repo-heading + .onboarding-repos { margin-top: 10px; }
 .onboarding-repo { display: flex; gap: 14px; width: 100%; padding: 14px; text-align: left; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--surface-2); }
 .onboarding-repo:hover, .onboarding-repo.selected { border-color: var(--accent); }
 .repo-select-indicator { display: grid; place-items: center; width: 17px; height: 17px; flex: none; margin-top: 2px; border: 1px solid var(--soft); border-radius: 50%; }
@@ -232,12 +235,24 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .modal-copy { font-size: 12px; line-height: 1.5; margin: 12px 0 20px; }
 .modal-repo-list { display: grid; gap: 7px; }.modal-repo { display: flex; align-items: center; gap: 11px; border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--surface-2); }
 .modal-repo-info { min-width: 0; flex: 1; display: grid; gap: 4px; }.modal-repo-info strong { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.modal-repo-info span { color: var(--muted); font-size: 11px; }
+.modal-search { width: 100%; margin-bottom: 19px; }
+.modal-section-heading { display: flex; align-items: center; justify-content: space-between; margin: 21px 0 10px; color: var(--soft); font-size: 10px; letter-spacing: .1em; }
+.modal-section-heading button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--muted); font-size: 11px; letter-spacing: 0; }
+.modal-section-heading button:disabled { opacity: .5; cursor: default; }
+.modal-status, .modal-guidance { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: var(--surface-2); color: var(--muted); font-size: 11px; line-height: 1.6; }
+.modal-guidance strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 5px; }.modal-guidance p { margin: 0; }
+.repo-source { border: 1px solid var(--border); border-radius: 4px; padding: 3px 5px; color: var(--soft); font-size: 10px; }
 
 /* Workspace */
 .workspace-page { height: calc(100vh - 73px); min-height: 630px; display: flex; flex-direction: column; padding: 25px 30px 28px; }
 .workspace-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin-bottom: 20px; }
 .workspace-back { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; margin-bottom: 10px; }.workspace-back:hover { color: var(--text); }
 .workspace-heading h1 { font-size: 21px; letter-spacing: -.035em; margin: 0 0 4px; }.workspace-heading h1 span { color: var(--soft); font-weight: 400; }.workspace-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+.workspace-loading { min-height: 50vh; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+.workspace-github-link { display: inline-flex; align-items: center; align-self: start; gap: 5px; color: var(--muted); font-size: 11px; margin: -8px 0 12px; }
+.workspace-github-link:hover { color: var(--text); }
+.workspace-tree-status { color: var(--muted); font-size: 11px; line-height: 1.5; padding: 12px; margin: 0; }
+.workspace-tree-status p { margin: 0 0 8px; }.workspace-tree-status button { border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; background: var(--surface-2); color: var(--text); font-size: 11px; }
 .workspace-demo-tag { border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; color: var(--soft); font-size: 9px; letter-spacing: .1em; }
 .workspace-grid { display: grid; grid-template-columns: 220px minmax(260px, 1fr) 260px; flex: 1; min-height: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface); }
 .explorer-panel, .inspector-panel { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }.explorer-panel { border-right: 1px solid var(--border); }

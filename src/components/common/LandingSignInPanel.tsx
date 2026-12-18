@@ -78,7 +78,7 @@ export function LandingSignInPanel({ open, onClose }: Props) {
             <span>{isSignedIn ? 'Continue to dashboard' : 'Continue with GitHub'}</span>
             <ArrowRight size={18} />
           </button>
-          <p className="lp-panel-note">GitHub verifies your account. Repository access will be requested separately when available.</p>
+          <p className="lp-panel-note">GitHub verifies your account. You choose which repositories the app can access when you install it.</p>
         </div>
 
         <div className="lp-panel-bottom"><span>ARCHREPO / EARLY PREVIEW</span><span>01 — 01</span></div>

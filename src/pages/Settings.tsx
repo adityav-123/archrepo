@@ -1,11 +1,13 @@
 import { Bot, Check, GitBranch, Moon, SlidersHorizontal, Sun, UserRound } from 'lucide-react'
 import { PageHeader } from '../components/common/PageHeader'
 import { useAuth } from '../contexts/AuthContext'
+import { useRepositories } from '../contexts/RepositoriesContext'
 import { useTheme } from '../contexts/ThemeContext'
 
 export function Settings() {
   const { theme, setTheme } = useTheme()
   const { user } = useAuth()
+  const { available, installationCount, loading, error } = useRepositories()
 
   return <div className="page settings-page">
     <PageHeader eyebrow="PREFERENCES" title="Settings" description="Your account and workspace preferences." />
@@ -20,9 +22,9 @@ export function Settings() {
         <div className="theme-options"><button aria-pressed={theme === 'dark'} className={theme === 'dark' ? 'selected' : ''} onClick={() => setTheme('dark')}><Moon size={18} /> Dark {theme === 'dark' && <Check size={15} />}</button><button aria-pressed={theme === 'light'} className={theme === 'light' ? 'selected' : ''} onClick={() => setTheme('light')}><Sun size={18} /> Light {theme === 'light' && <Check size={15} />}</button></div>
       </div></section>
       <section className="settings-card"><div className="settings-icon"><GitBranch size={19} /></div><div className="settings-body">
-        <h2>GitHub connection</h2><p>Your identity is connected. Repository import will be added next.</p>
+        <h2>GitHub connection</h2><p>Your account is connected; repository access follows your app installation.</p>
         <div className="settings-row"><div><strong>Account status</strong><span>Signed in with GitHub</span></div><span className="future-badge">Connected</span></div>
-        <div className="settings-row"><div><strong>Repository access</strong><span>Current repository cards use sample data</span></div><span className="future-badge">Coming next</span></div>
+        <div className="settings-row"><div><strong>Repository access</strong><span>{error || (installationCount === 0 ? 'Install your GitHub App on selected repositories' : 'Repositories available through your GitHub App')}</span></div><span className="future-badge">{loading ? 'Checking' : error ? 'Unavailable' : installationCount === 0 ? 'Not installed' : `${available.length} available`}</span></div>
       </div></section>
       <section className="settings-card"><div className="settings-icon"><Bot size={19} /></div><div className="settings-body">
         <h2>AI model configuration</h2><p>Provider connections will be available in a future release.</p>

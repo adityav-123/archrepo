@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { after, test } from 'node:test'
 import { createAuthHandler } from './app.mjs'
+import { listRepositories } from './github.mjs'
 
 const appOrigin = 'http://localhost:5173'
 const calls = []
@@ -13,6 +14,10 @@ const githubFetch = async (url, options) => {
   if (url === 'https://api.github.com/user') {
     return Response.json({ id: 42, login: 'octocat', name: 'The Octocat', avatar_url: 'https://example.com/avatar.png', html_url: 'https://github.com/octocat' })
   }
+  if (url === 'https://api.github.com/user/installations?per_page=1') return Response.json({ total_count: 1 })
+  if (url.startsWith('https://api.github.com/user/repos?')) return Response.json([{ id: 123, name: 'hello', owner: { login: 'octocat' }, description: 'A real repository', language: 'TypeScript', private: true, default_branch: 'main', html_url: 'https://github.com/octocat/hello', stargazers_count: 8 }])
+  if (url === 'https://api.github.com/repos/octocat/hello') return Response.json({ default_branch: 'main' })
+  if (url === 'https://api.github.com/repos/octocat/hello/git/trees/main?recursive=1') return Response.json({ truncated: false, tree: [{ path: 'src', type: 'tree' }, { path: 'src/index.ts', type: 'blob' }, { path: 'README.md', type: 'blob' }] })
   throw new Error(`Unexpected URL: ${url}`)
 }
 
@@ -53,6 +58,19 @@ test('GitHub sign in verifies state, creates a session, and signs out', async ()
   assert.equal(data.user.id, 42)
   assert.equal(JSON.stringify(data).includes('test-token'), false)
 
+  const repositories = await fetch(`${base}/api/github/repositories`, { headers: { Cookie: sessionCookie } })
+  const listing = await repositories.json()
+  assert.equal(listing.installationCount, 1)
+  assert.equal(listing.repositories[0].id, 'github:123')
+  assert.equal(listing.repositories[0].visibility, 'Private')
+  const tree = await fetch(`${base}/api/github/tree?owner=octocat&repo=hello`, { headers: { Cookie: sessionCookie } })
+  const files = await tree.json()
+  assert.equal(files.branch, 'main')
+  assert.deepEqual(files.nodes.map((node) => node.name), ['src', 'README.md'])
+  assert.equal(files.nodes[0].children[0].name, 'index.ts')
+  const invalidTree = await fetch(`${base}/api/github/tree?owner=octocat&repo=..%2Fsecret`, { headers: { Cookie: sessionCookie } })
+  assert.equal(invalidTree.status, 400)
+
   const blockedLogout = await fetch(`${base}/api/logout`, { method: 'POST', headers: { Cookie: sessionCookie, Origin: 'https://evil.example' } })
   assert.equal(blockedLogout.status, 403)
   const logout = await fetch(`${base}/api/logout`, { method: 'POST', headers: { Cookie: sessionCookie, Origin: appOrigin } })
@@ -70,4 +88,15 @@ test('missing GitHub credentials produce a setup error', async () => {
   } finally {
     unconfigured.close()
   }
+})
+
+test('repository listing explains an app with no installations', async () => {
+  let requests = 0
+  const result = await listRepositories(async (url) => {
+    requests++
+    assert.equal(url, 'https://api.github.com/user/installations?per_page=1')
+    return Response.json({ total_count: 0 })
+  }, 'test-token')
+  assert.deepEqual(result, { repositories: [], installationCount: 0, truncated: false })
+  assert.equal(requests, 1)
 })

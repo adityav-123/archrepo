@@ -1,4 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { getRepositoryTree, GitHubApiError, listRepositories } from './github.mjs'
 
 const STATE_COOKIE = 'archrepo_oauth_state'
 const SESSION_COOKIE = 'archrepo_session'
@@ -40,6 +41,26 @@ export function createAuthHandler({ clientId, clientSecret, appOrigin, fetchImpl
   const sessions = new Map()
   const stateCookie = (value, maxAge) => cookie(STATE_COOKIE, value, { path: '/auth/github/callback', maxAge, secure })
   const sessionCookie = (value, maxAge) => cookie(SESSION_COOKIE, value, { maxAge, secure })
+  const currentSession = (request) => {
+    const sessionId = cookies(request)[SESSION_COOKIE]
+    const session = sessions.get(sessionId)
+    if (!session || session.expiresAt <= Date.now()) {
+      if (sessionId) sessions.delete(sessionId)
+      return null
+    }
+    return session
+  }
+  const githubError = (response, error) => {
+    if (error instanceof GitHubApiError) {
+      const status = [401, 403, 404, 429].includes(error.status) ? error.status : 502
+      const message = status === 403 ? 'GitHub denied access. Check your app installation and repository permissions.'
+        : status === 404 ? 'Repository not found or no longer accessible. Check its app installation and Contents permission.'
+          : status === 429 ? 'GitHub API rate limit reached. Please try again later.'
+            : status === 401 ? 'GitHub authorization expired. Sign out and sign in again.' : 'GitHub request failed.'
+      return json(response, status, { error: message })
+    }
+    return json(response, 502, { error: 'Could not reach GitHub. Please try again.' })
+  }
 
   return async (request, response) => {
     const url = new URL(request.url || '/', origin)
@@ -105,13 +126,24 @@ export function createAuthHandler({ clientId, clientSecret, appOrigin, fetchImpl
     }
 
     if (path === '/api/session' && request.method === 'GET') {
-      const sessionId = cookies(request)[SESSION_COOKIE]
-      const session = sessions.get(sessionId)
-      if (!session || session.expiresAt <= Date.now()) {
-        if (sessionId) sessions.delete(sessionId)
-        return json(response, 200, { user: null })
-      }
-      return json(response, 200, { user: session.user })
+      return json(response, 200, { user: currentSession(request)?.user || null })
+    }
+
+    if (path === '/api/github/repositories' && request.method === 'GET') {
+      const session = currentSession(request)
+      if (!session) return json(response, 401, { error: 'Sign in with GitHub to see repositories.' })
+      try { return json(response, 200, await listRepositories(fetchImpl, session.accessToken)) }
+      catch (error) { return githubError(response, error) }
+    }
+
+    if (path === '/api/github/tree' && request.method === 'GET') {
+      const session = currentSession(request)
+      if (!session) return json(response, 401, { error: 'Sign in with GitHub to see repository files.' })
+      const owner = url.searchParams.get('owner') || ''
+      const repo = url.searchParams.get('repo') || ''
+      if (!/^[a-z\d-]{1,39}$/i.test(owner) || !/^[a-z\d._-]{1,100}$/i.test(repo)) return json(response, 400, { error: 'Invalid repository name.' })
+      try { return json(response, 200, await getRepositoryTree(fetchImpl, session.accessToken, owner, repo)) }
+      catch (error) { return githubError(response, error) }
     }
 
     if (path === '/api/logout' && request.method === 'POST') {

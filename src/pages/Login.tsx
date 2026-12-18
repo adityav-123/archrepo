@@ -27,7 +27,7 @@ export function Login() {
       <p className="muted">Sign in with GitHub to open your workspace.</p>
       {error && <p className="auth-error" role="alert">{errors[error] || errors.exchange_failed}</p>}
       <Button className="auth-button" onClick={signIn}><GitBranch size={19} /> Continue with GitHub <ArrowRight size={17} /></Button>
-      <p className="auth-disclaimer">GitHub verifies your account. Repository access will be requested separately when that feature is available.</p>
+      <p className="auth-disclaimer">GitHub verifies your account. You choose which repositories the GitHub App can access when you install it.</p>
     </main>
     <Link className="back-link" to="/"><ArrowLeft size={16} /> Back to home</Link>
   </div>
