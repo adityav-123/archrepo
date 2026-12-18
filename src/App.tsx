@@ -10,8 +10,9 @@ import { Settings } from './pages/Settings'
 import { Workspace } from './pages/Workspace'
 
 function Protected({ children }: { children: React.ReactNode }) {
-  const { isSignedIn } = useAuth()
+  const { isSignedIn, isLoading } = useAuth()
   const location = useLocation()
+  if (isLoading) return <div className="auth-loading">Checking your GitHub session…</div>
   return isSignedIn ? children : <Navigate to="/login" replace state={{ from: location.pathname }} />
 }
 

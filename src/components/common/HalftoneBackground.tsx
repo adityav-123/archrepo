@@ -11,6 +11,8 @@ type HalftoneBackgroundProps = {
   minDot?: number
   /** Largest dot radius from brightness alone (bright areas). */
   maxDot?: number
+  /** Whether the cursor changes nearby dot sizes. */
+  interactive?: boolean
   className?: string
 }
  
@@ -44,6 +46,7 @@ export function HalftoneBackground({
   radius = 130,
   minDot = 0.7,
   maxDot = 4.4,
+  interactive = true,
   className,
 }: HalftoneBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -117,18 +120,19 @@ export function HalftoneBackground({
  
       for (let row = 0; row < rows; row++) {
         const cy = row * spacing + spacing / 2
-        const dy = cy - pointer.y
+        const dy = interactive ? cy - pointer.y : 0
         for (let col = 0; col < cols; col++) {
           const i = row * cols + col
           const cx = col * spacing + spacing / 2
-          const dx = cx - pointer.x
- 
           let target = base[i]
-          const d2 = dx * dx + dy * dy
-          if (d2 < r2) {
-            const t = 1 - Math.sqrt(d2) / radius
-            const smooth = t * t * (3 - 2 * t)
-            target = Math.min(dotCap, target + smooth * grow)
+          if (interactive) {
+            const dx = cx - pointer.x
+            const d2 = dx * dx + dy * dy
+            if (d2 < r2) {
+              const t = 1 - Math.sqrt(d2) / radius
+              const smooth = t * t * (3 - 2 * t)
+              target = Math.min(dotCap, target + smooth * grow)
+            }
           }
  
           const diff = target - current[i]
@@ -199,11 +203,15 @@ export function HalftoneBackground({
     video.addEventListener('playing', kick)
     document.addEventListener('visibilitychange', onVisibility)
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) onLoaded()
+    const resizeObserver = new ResizeObserver(resize)
+    resizeObserver.observe(canvas)
     window.addEventListener('resize', resize)
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerdown', onMove)
-    document.documentElement.addEventListener('pointerleave', onLeave)
-    window.addEventListener('blur', onLeave)
+    if (interactive) {
+      window.addEventListener('pointermove', onMove)
+      window.addEventListener('pointerdown', onMove)
+      document.documentElement.addEventListener('pointerleave', onLeave)
+      window.addEventListener('blur', onLeave)
+    }
  
     return () => {
       disposed = true
@@ -212,13 +220,16 @@ export function HalftoneBackground({
       video.removeEventListener('loadeddata', onLoaded)
       video.removeEventListener('playing', kick)
       document.removeEventListener('visibilitychange', onVisibility)
+      resizeObserver.disconnect()
       window.removeEventListener('resize', resize)
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerdown', onMove)
-      document.documentElement.removeEventListener('pointerleave', onLeave)
-      window.removeEventListener('blur', onLeave)
+      if (interactive) {
+        window.removeEventListener('pointermove', onMove)
+        window.removeEventListener('pointerdown', onMove)
+        document.documentElement.removeEventListener('pointerleave', onLeave)
+        window.removeEventListener('blur', onLeave)
+      }
     }
-  }, [src, spacing, radius, minDot, maxDot])
+  }, [src, spacing, radius, minDot, maxDot, interactive])
  
   return <><canvas ref={canvasRef} className={className} aria-hidden="true" /><video ref={videoRef} src={src} muted loop playsInline preload="auto" style={{ display: 'none' }} aria-hidden="true" /></>
 }

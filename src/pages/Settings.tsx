@@ -1,8 +1,38 @@
 import { Bot, Check, GitBranch, Moon, SlidersHorizontal, Sun, UserRound } from 'lucide-react'
 import { PageHeader } from '../components/common/PageHeader'
+import { useAuth } from '../contexts/AuthContext'
 import { useTheme } from '../contexts/ThemeContext'
 
 export function Settings() {
   const { theme, setTheme } = useTheme()
-  return <div className="page settings-page"><PageHeader eyebrow="PREFERENCES" title="Settings" description="A few controls for your local ArchRepo preview." /><div className="settings-stack"><section className="settings-card"><div className="settings-icon"><UserRound size={19} /></div><div className="settings-body"><h2>Profile</h2><p>Account details for this demo session.</p><div className="settings-row"><div><strong>Display name</strong><span>Shown throughout your workspace</span></div><span>Demo Developer</span></div><div className="settings-row"><div><strong>Account</strong><span>Authentication is simulated locally</span></div><span>Demo account</span></div></div></section><section className="settings-card"><div className="settings-icon"><Sun size={19} /></div><div className="settings-body"><h2>Appearance</h2><p>Choose how ArchRepo looks in this browser.</p><div className="theme-options"><button aria-pressed={theme === 'dark'} className={theme === 'dark' ? 'selected' : ''} onClick={() => setTheme('dark')}><Moon size={18} /> Dark {theme === 'dark' && <Check size={15} />}</button><button aria-pressed={theme === 'light'} className={theme === 'light' ? 'selected' : ''} onClick={() => setTheme('light')}><Sun size={18} /> Light {theme === 'light' && <Check size={15} />}</button></div></div></section><section className="settings-card"><div className="settings-icon"><GitBranch size={19} /></div><div className="settings-body"><h2>GitHub connection</h2><p>Real repository access is planned for a later phase.</p><div className="settings-row"><div><strong>Connection status</strong><span>The current session uses mock sign in</span></div><span className="future-badge">Demo only</span></div></div></section><section className="settings-card"><div className="settings-icon"><Bot size={19} /></div><div className="settings-body"><h2>AI model configuration</h2><p>Provider connections will be available in a future release.</p><div className="settings-row"><div><strong>Local model</strong><span>Run a model on your own machine</span></div><span className="future-badge">Coming later</span></div><div className="settings-row"><div><strong>Cloud model</strong><span>Connect a hosted provider</span></div><span className="future-badge">Coming later</span></div></div></section><section className="settings-card"><div className="settings-icon"><SlidersHorizontal size={19} /></div><div className="settings-body"><h2>General preferences</h2><p>More workspace preferences will appear as the product grows.</p><div className="settings-row"><div><strong>Workspace defaults</strong><span>Future display and navigation controls</span></div><span className="future-badge">Coming later</span></div></div></section></div></div>
+  const { user } = useAuth()
+
+  return <div className="page settings-page">
+    <PageHeader eyebrow="PREFERENCES" title="Settings" description="Your account and workspace preferences." />
+    <div className="settings-stack">
+      <section className="settings-card"><div className="settings-icon"><UserRound size={19} /></div><div className="settings-body">
+        <h2>Profile</h2><p>Account details from GitHub.</p>
+        <div className="settings-row"><div><strong>Display name</strong><span>Shown throughout your workspace</span></div><span>{user?.name}</span></div>
+        <div className="settings-row"><div><strong>GitHub account</strong><span>Verified when you signed in</span></div><span>@{user?.login}</span></div>
+      </div></section>
+      <section className="settings-card"><div className="settings-icon"><Sun size={19} /></div><div className="settings-body">
+        <h2>Appearance</h2><p>Choose how ArchRepo looks in this browser.</p>
+        <div className="theme-options"><button aria-pressed={theme === 'dark'} className={theme === 'dark' ? 'selected' : ''} onClick={() => setTheme('dark')}><Moon size={18} /> Dark {theme === 'dark' && <Check size={15} />}</button><button aria-pressed={theme === 'light'} className={theme === 'light' ? 'selected' : ''} onClick={() => setTheme('light')}><Sun size={18} /> Light {theme === 'light' && <Check size={15} />}</button></div>
+      </div></section>
+      <section className="settings-card"><div className="settings-icon"><GitBranch size={19} /></div><div className="settings-body">
+        <h2>GitHub connection</h2><p>Your identity is connected. Repository import will be added next.</p>
+        <div className="settings-row"><div><strong>Account status</strong><span>Signed in with GitHub</span></div><span className="future-badge">Connected</span></div>
+        <div className="settings-row"><div><strong>Repository access</strong><span>Current repository cards use sample data</span></div><span className="future-badge">Coming next</span></div>
+      </div></section>
+      <section className="settings-card"><div className="settings-icon"><Bot size={19} /></div><div className="settings-body">
+        <h2>AI model configuration</h2><p>Provider connections will be available in a future release.</p>
+        <div className="settings-row"><div><strong>Local model</strong><span>Run a model on your own machine</span></div><span className="future-badge">Coming later</span></div>
+        <div className="settings-row"><div><strong>Cloud model</strong><span>Connect a hosted provider</span></div><span className="future-badge">Coming later</span></div>
+      </div></section>
+      <section className="settings-card"><div className="settings-icon"><SlidersHorizontal size={19} /></div><div className="settings-body">
+        <h2>General preferences</h2><p>More workspace preferences will appear as the product grows.</p>
+        <div className="settings-row"><div><strong>Workspace defaults</strong><span>Future display and navigation controls</span></div><span className="future-badge">Coming later</span></div>
+      </div></section>
+    </div>
+  </div>
 }

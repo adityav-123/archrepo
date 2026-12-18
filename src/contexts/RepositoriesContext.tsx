@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useAuth } from './AuthContext'
 import { mockRepositories } from '../data/mockData'
 import type { Repository } from '../types'
 
@@ -11,18 +12,22 @@ type RepositoriesState = {
 const RepositoriesContext = createContext<RepositoriesState | null>(null)
 const KEY = 'archrepo.mock-repositories'
 
-function readIds(): string[] {
+function readIds(userId: number | undefined): string[] {
+  if (!userId) return []
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+    const parsed: unknown = JSON.parse(localStorage.getItem(`${KEY}.${userId}`) ?? '[]')
     return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []
   } catch { return [] }
 }
 
 export function RepositoriesProvider({ children }: { children: ReactNode }) {
-  const [ids, setIds] = useState<string[]>(readIds)
+  const { user } = useAuth()
+  const userId = user?.id
+  const [ids, setIds] = useState<string[]>(() => readIds(userId))
+  useEffect(() => { setIds(readIds(userId)) }, [userId])
   const update = (next: string[]) => {
     setIds(next)
-    try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* Local mock still works in memory. */ }
+    if (userId) try { localStorage.setItem(`${KEY}.${userId}`, JSON.stringify(next)) } catch { /* Local sample still works in memory. */ }
   }
   const connect = (id: string) => {
     if (mockRepositories.some((repo) => repo.id === id) && !ids.includes(id)) update([...ids, id])

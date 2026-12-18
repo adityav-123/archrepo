@@ -1,33 +1,35 @@
-# ArchRepo frontend prototype
+# ArchRepo
 
-A React frontend foundation for exploring the look and navigation of ArchRepo. Everything currently runs in the browser with sample data. GitHub sign in, repository connection, real analysis, architecture visualization, and AI are placeholders. The dashboard charts and heatmap show labeled sample metrics only.
+ArchRepo is a repository exploration preview. GitHub sign in uses a GitHub App. Repository cards, dashboard metrics, and workspace analysis still use sample data.
 
-## Run locally
+## Set up GitHub sign in
 
 Requires Node.js 22 or newer and npm.
 
-```bash
-npm install
-npm run dev
-```
+1. In GitHub, open **Settings → Developer settings → GitHub Apps → New GitHub App**. Set the homepage URL to `http://localhost:5173` and the callback URL to `http://localhost:5173/auth/github/callback`. Webhooks can be disabled for this stage. No repository permissions are needed for account sign in.
+2. Generate a **client secret** in the GitHub App settings. Copy `.env.example` to `.env.local` and fill in `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Keep the secret out of source control.
+3. Run `npm install`, then `npm run dev`. Open `http://localhost:5173` and choose **Continue with GitHub**. The app redirects to GitHub, then back to the dashboard with your GitHub name and avatar.
 
-Open the local URL printed by Vite. To verify the project:
+The Vite dev server proxies `/auth` and `/api` to the local auth server. `npm run dev` starts both. If port 3001 is already in use, set `AUTH_PORT` in `.env.local` and restart. For deployment, set `APP_ORIGIN` to the public HTTPS origin, register its callback URL in GitHub, run `npm run build`, and serve with `npm start` behind an HTTPS reverse proxy. The auth server listens on loopback by default.
+
+The server keeps sessions in memory and stores the GitHub user token only on the server. Restarting it signs users out. Production use will need shared durable session storage, token refresh, and repository permission handling.
+
+## Verify
 
 ```bash
 npm run typecheck
+npm run test:auth
 npm run build
 ```
 
+The auth test uses a fake GitHub response. A live end-to-end sign in needs your own GitHub App credentials.
+
 ## Project layout
 
-- `src/pages/` contains the seven routed screens.
-- `src/components/` contains reusable UI, app layout, repository, and workspace pieces.
-- `src/contexts/` holds isolated mock authentication, repository selection, and theme state.
+- `server/` handles GitHub OAuth, sessions, and serving the production build.
+- `src/pages/` contains routed screens.
+- `src/contexts/` holds account, sample repository selection, and theme state.
 - `src/data/` holds sample repositories, dashboard insights, and the sample file tree.
-- `src/styles.css` defines app theme tokens; `src/Dashboard.css` styles the dashboard.
+- `src/styles.css` and `src/Dashboard.css` style the app.
 
-The demo sign in, onboarding state, selected repositories, appearance, and sidebar width are stored in `localStorage` so they survive refreshes. Signing out clears the mock session, while onboarding and repository choices remain in this browser. To reset the demo completely, clear this site's browser storage.
-
-## Scope
-
-The prototype includes all planned routes, mock sign in, onboarding, repository search and filters, a local connection modal, a sample analytics dashboard, a collapsible sidebar, a sample workspace with an expandable file tree, Inspector and AI tabs, and a dark/light switch. Real OAuth, repository APIs, parsing, architecture graphs, model providers, and backend services are reserved for later phases.
+Onboarding and sample repository selections remain in browser storage. GitHub authentication does not depend on those browser flags.

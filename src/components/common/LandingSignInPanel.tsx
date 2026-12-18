@@ -48,8 +48,8 @@ export function LandingSignInPanel({ open, onClose }: Props) {
   }, [open, onClose])
 
   const continueToDashboard = () => {
-    if (!isSignedIn) signIn()
-    navigate('/dashboard')
+    if (isSignedIn) navigate('/dashboard')
+    else signIn()
   }
 
   return (
@@ -72,13 +72,13 @@ export function LandingSignInPanel({ open, onClose }: Props) {
           <div className="lp-panel-icon"><GitBranch size={25} strokeWidth={1.6} /></div>
           <p className="lp-panel-kicker">WELCOME TO ARCHREPO</p>
           <h2 id="lp-panel-title">Your codebase,<br />in focus.</h2>
-          <p className="lp-panel-description">Sign in to explore the workspace and connect a sample repository.</p>
+          <p className="lp-panel-description">Sign in with GitHub to explore the workspace and sample repositories.</p>
           <button type="button" className="lp-panel-cta" onClick={continueToDashboard}>
             <GitBranch size={18} />
             <span>{isSignedIn ? 'Continue to dashboard' : 'Continue with GitHub'}</span>
             <ArrowRight size={18} />
           </button>
-          <p className="lp-panel-note">This is a local demo. No GitHub account is connected and no repository access is requested.</p>
+          <p className="lp-panel-note">GitHub verifies your account. Repository access will be requested separately when available.</p>
         </div>
 
         <div className="lp-panel-bottom"><span>ARCHREPO / EARLY PREVIEW</span><span>01 — 01</span></div>
