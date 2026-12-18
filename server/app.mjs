@@ -1,4 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { analyzeRepository, getRepositoryBranches } from './graph.mjs'
 import { getRepositoryInsight, getRepositoryTree, GitHubApiError, listRepositories } from './github.mjs'
 
 const STATE_COOKIE = 'archrepo_oauth_state'
@@ -141,8 +142,9 @@ export function createAuthHandler({ clientId, clientSecret, appOrigin, fetchImpl
       if (!session) return json(response, 401, { error: 'Sign in with GitHub to see repository files.' })
       const owner = url.searchParams.get('owner') || ''
       const repo = url.searchParams.get('repo') || ''
-      if (!/^[a-z\d-]{1,39}$/i.test(owner) || !/^[a-z\d._-]{1,100}$/i.test(repo)) return json(response, 400, { error: 'Invalid repository name.' })
-      try { return json(response, 200, await getRepositoryTree(fetchImpl, session.accessToken, owner, repo)) }
+      const branch = url.searchParams.get('branch') || ''
+      if (!/^[a-z\d-]{1,39}$/i.test(owner) || !/^[a-z\d._-]{1,100}$/i.test(repo) || branch.length > 255) return json(response, 400, { error: 'Invalid repository or branch name.' })
+      try { return json(response, 200, await getRepositoryTree(fetchImpl, session.accessToken, owner, repo, branch)) }
       catch (error) { return githubError(response, error) }
     }
 
@@ -154,6 +156,36 @@ export function createAuthHandler({ clientId, clientSecret, appOrigin, fetchImpl
       if (!/^[a-z\d-]{1,39}$/i.test(owner) || !/^[a-z\d._-]{1,100}$/i.test(repo)) return json(response, 400, { error: 'Invalid repository name.' })
       try { return json(response, 200, await getRepositoryInsight(fetchImpl, session.accessToken, owner, repo)) }
       catch (error) { return githubError(response, error) }
+    }
+
+    if (path === '/api/github/branches' && request.method === 'GET') {
+      const session = currentSession(request)
+      if (!session) return json(response, 401, { error: 'Sign in with GitHub to see repository branches.' })
+      const owner = url.searchParams.get('owner') || ''
+      const repo = url.searchParams.get('repo') || ''
+      if (!/^[a-z\d-]{1,39}$/i.test(owner) || !/^[a-z\d._-]{1,100}$/i.test(repo)) return json(response, 400, { error: 'Invalid repository name.' })
+      try { return json(response, 200, await getRepositoryBranches(fetchImpl, session.accessToken, owner, repo)) }
+      catch (error) { return githubError(response, error) }
+    }
+
+    if (path === '/api/github/graph' && request.method === 'GET') {
+      const session = currentSession(request)
+      if (!session) return json(response, 401, { error: 'Sign in with GitHub to analyze a repository.' })
+      const owner = url.searchParams.get('owner') || ''
+      const repo = url.searchParams.get('repo') || ''
+      const branch = url.searchParams.get('branch') || ''
+      if (!/^[a-z\d-]{1,39}$/i.test(owner) || !/^[a-z\d._-]{1,100}$/i.test(repo) || branch.length > 255) return json(response, 400, { error: 'Invalid repository or branch name.' })
+      response.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Accel-Buffering': 'no' })
+      const controller = new AbortController()
+      response.on('close', () => controller.abort())
+      const send = (event) => { if (!response.destroyed) response.write(`${JSON.stringify(event)}\n`) }
+      try {
+        const graph = await analyzeRepository(fetchImpl, session.accessToken, owner, repo, branch, (progress) => send({ type: 'progress', ...progress }), controller.signal)
+        send({ type: 'result', graph })
+      } catch (error) {
+        if (!controller.signal.aborted) send({ type: 'error', error: error instanceof GitHubApiError ? 'GitHub could not provide repository source. Check the installation and Contents permission.' : error instanceof Error ? error.message : 'Repository analysis failed.' })
+      } finally { response.end() }
+      return
     }
 
     if (path === '/api/logout' && request.method === 'POST') {

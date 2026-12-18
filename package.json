@@ -9,6 +9,7 @@
     "dev:server": "node server/index.mjs",
     "start": "node server/index.mjs",
     "test:auth": "node --test server/app.test.mjs",
+    "test:graph": "node server/graph.test.mjs",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty false",
     "preview": "vite preview"
@@ -17,7 +18,8 @@
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "react-router": "latest"
+    "react-router": "latest",
+    "typescript": "latest"
   },
   "devDependencies": {
     "@tailwindcss/vite": "latest",
@@ -26,7 +28,6 @@
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "latest",
     "tailwindcss": "latest",
-    "typescript": "latest",
     "vite": "latest"
   }
 }

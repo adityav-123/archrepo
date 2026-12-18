@@ -41,3 +41,37 @@ export type FileNode = {
   kind: 'file' | 'folder'
   children?: FileNode[]
 }
+
+export type GraphNode = {
+  id: string
+  label: string
+  path: string
+  language: string
+  lineCount: number
+  preview: string
+  url: string
+}
+
+export type GraphEdge = { source: string; target: string; line: number }
+
+export type RepositoryGraph = {
+  owner: string
+  repo: string
+  branch: string
+  commitSha: string
+  treeTruncated: boolean
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  unresolved: { source: string; specifier: string; line: number }[]
+  stats: {
+    indexedFiles: number
+    relationships: number
+    unresolvedImports: number
+    eligibleFiles: number
+    skippedLarge: number
+    skippedByLimit: number
+    failedFiles: number
+  }
+}
+
+export type GraphProgress = { stage: string; completed: number; total: number }

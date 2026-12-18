@@ -12,12 +12,9 @@
   --dash-muted: var(--muted);
   --dash-soft: var(--soft);
 }
-:root[data-theme="light"] .page.dashboard-page { background: #f6f6f7; --dash-card: rgba(255, 255, 255, .97); }
 .dashboard-background { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .dashboard-background::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .18); }
 .dashboard-halftone { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: .48; pointer-events: none; }
-:root[data-theme="light"] .dashboard-halftone { filter: invert(1); opacity: .27; }
-:root[data-theme="light"] .dashboard-background::after { background: rgba(255, 255, 255, .1); }
 .dashboard-foreground { position: relative; z-index: 1; max-width: 1540px; margin-inline: auto; }
 
 .dashboard-header {
@@ -163,7 +160,6 @@
 .heatmap-cell { transition: transform .15s, outline-color .15s; }
 .heatmap-cell:hover { position: relative; z-index: 1; outline: 1px solid var(--text); transform: scale(1.12); }
 .heatmap-level-0 { background: #202024 !important; }.heatmap-level-1 { background: #39393f !important; }.heatmap-level-2 { background: #606067 !important; }.heatmap-level-3 { background: #a4a4aa !important; }.heatmap-level-4 { background: #eeeef0 !important; }
-:root[data-theme="light"] .heatmap-level-0 { background: #e9e9ec !important; }:root[data-theme="light"] .heatmap-level-1 { background: #c7c7cc !important; }:root[data-theme="light"] .heatmap-level-2 { background: #98989e !important; }:root[data-theme="light"] .heatmap-level-3 { background: #626269 !important; }:root[data-theme="light"] .heatmap-level-4 { background: #29292e !important; }
 .heatmap-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 22px 21px 48px; color: var(--dash-soft); font-size: 9px; letter-spacing: .08em; }
 .heatmap-legend { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .heatmap-legend i { width: 9px; height: 9px; }

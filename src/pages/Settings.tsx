@@ -1,11 +1,9 @@
-import { Bot, Check, GitBranch, Moon, SlidersHorizontal, Sun, UserRound } from 'lucide-react'
+import { Bot, GitBranch, SlidersHorizontal, UserRound } from 'lucide-react'
 import { PageHeader } from '../components/common/PageHeader'
 import { useAuth } from '../contexts/AuthContext'
 import { useRepositories } from '../contexts/RepositoriesContext'
-import { useTheme } from '../contexts/ThemeContext'
 
 export function Settings() {
-  const { theme, setTheme } = useTheme()
   const { user } = useAuth()
   const { available, installationCount, loading, error } = useRepositories()
 
@@ -16,10 +14,6 @@ export function Settings() {
         <h2>Profile</h2><p>Account details from GitHub.</p>
         <div className="settings-row"><div><strong>Display name</strong><span>Shown throughout your workspace</span></div><span>{user?.name}</span></div>
         <div className="settings-row"><div><strong>GitHub account</strong><span>Verified when you signed in</span></div><span>@{user?.login}</span></div>
-      </div></section>
-      <section className="settings-card"><div className="settings-icon"><Sun size={19} /></div><div className="settings-body">
-        <h2>Appearance</h2><p>Choose how ArchRepo looks in this browser.</p>
-        <div className="theme-options"><button aria-pressed={theme === 'dark'} className={theme === 'dark' ? 'selected' : ''} onClick={() => setTheme('dark')}><Moon size={18} /> Dark {theme === 'dark' && <Check size={15} />}</button><button aria-pressed={theme === 'light'} className={theme === 'light' ? 'selected' : ''} onClick={() => setTheme('light')}><Sun size={18} /> Light {theme === 'light' && <Check size={15} />}</button></div>
       </div></section>
       <section className="settings-card"><div className="settings-icon"><GitBranch size={19} /></div><div className="settings-body">
         <h2>GitHub connection</h2><p>Your account is connected; repository access follows your app installation.</p>

@@ -10,7 +10,7 @@ export class GitHubApiError extends Error {
   }
 }
 
-async function requestJson(fetchImpl, token, path) {
+export async function requestJson(fetchImpl, token, path, signal) {
   const response = await fetchImpl(`${API_ROOT}${path}`, {
     headers: {
       Accept: 'application/vnd.github+json',
@@ -18,7 +18,7 @@ async function requestJson(fetchImpl, token, path) {
       'X-GitHub-Api-Version': '2022-11-28',
       'User-Agent': 'ArchRepo',
     },
-    signal: AbortSignal.timeout(15_000),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
   })
   if (!response.ok) throw new GitHubApiError(response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0' ? 429 : response.status)
   if (response.status === 202 || response.status === 204) return { status: response.status, data: null }
@@ -111,10 +111,10 @@ function toFileTree(entries) {
   return roots
 }
 
-export async function getRepositoryTree(fetchImpl, token, owner, repo) {
+export async function getRepositoryTree(fetchImpl, token, owner, repo, requestedBranch = '') {
   const base = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
   const metadata = await getJson(fetchImpl, token, base)
-  const branch = metadata.default_branch
+  const branch = requestedBranch || metadata.default_branch
   if (typeof branch !== 'string' || !branch) return { nodes: [], branch: null, truncated: false, empty: true }
   let data
   try { data = await getJson(fetchImpl, token, `${base}/git/trees/${encodeURIComponent(branch)}?recursive=1`) }
