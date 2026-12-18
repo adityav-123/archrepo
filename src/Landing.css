@@ -246,6 +246,16 @@
   font-size: 14px;
   line-height: 1.6;
 }
+.lp-panel-error {
+  margin: -12px 0 24px;
+  padding: 12px 14px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  background: #f3f3f3;
+  color: #111;
+  font-size: 12px;
+  line-height: 1.5;
+}
 .lp-panel-cta {
   display: flex;
   align-items: center;

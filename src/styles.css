@@ -117,22 +117,12 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .landing-footer { min-height: 112px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .landing-footer > span, .landing-footer > a:last-child { color: var(--soft); font-size: 12px; }
 
-/* Auth and onboarding */
-.auth-page, .onboarding-page { min-height: 100vh; }
-.auth-page { display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 28px; }
-.auth-header { position: absolute; left: 38px; top: 30px; }
-.auth-card { width: min(430px, 100%); border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 36px; box-shadow: var(--shadow); }
-.auth-emblem, .onboarding-icon { display: grid; place-items: center; width: 48px; height: 48px; background: var(--accent-wash); color: var(--accent); border-radius: 10px; margin-bottom: 28px; }
-.auth-emblem { overflow: hidden; background: #000; border-radius: 6px; }
-.auth-card h1, .onboarding-card h1 { font-size: 29px; line-height: 1.2; letter-spacing: -.045em; margin: 0 0 12px; font-weight: 650; }
-.auth-card > .muted, .onboarding-card > .muted { font-size: 14px; line-height: 1.65; margin: 0; }
-.auth-button { margin-top: 30px; width: 100%; min-height: 47px; }
-.auth-button svg:last-child { margin-left: auto; }
-.auth-disclaimer { color: var(--soft); font-size: 12px; line-height: 1.6; border-top: 1px solid var(--border); padding-top: 19px; margin: 24px 0 0; }
-.auth-error { color: var(--text); border: 1px solid var(--border); background: var(--surface-2); border-radius: 7px; padding: 12px; font-size: 12px; line-height: 1.5; margin: 18px 0 0; }
+/* Session loading and onboarding */
+.onboarding-page { min-height: 100vh; }
+.onboarding-icon { display: grid; place-items: center; width: 48px; height: 48px; background: var(--accent-wash); color: var(--accent); border-radius: 10px; margin-bottom: 28px; }
+.onboarding-card h1 { font-size: 29px; line-height: 1.2; letter-spacing: -.045em; margin: 0 0 12px; font-weight: 650; }
+.onboarding-card > .muted { font-size: 14px; line-height: 1.65; margin: 0; }
 .auth-loading { min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-size: 13px; }
-.back-link { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
-.back-link:hover { color: var(--text); }
 .onboarding-header { height: 78px; display: flex; align-items: center; justify-content: space-between; padding: 0 38px; border-bottom: 1px solid var(--border); }
 .onboarding-header > a:last-child { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
 .onboarding-main { width: min(650px, calc(100% - 32px)); margin: 55px auto 70px; }
@@ -156,6 +146,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .onboarding-repo-heading { display: flex; align-items: center; justify-content: space-between; margin-top: 25px; color: var(--soft); font-size: 10px; letter-spacing: .1em; }
 .onboarding-repo-heading button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--muted); font-size: 11px; letter-spacing: 0; }
 .onboarding-repo-heading + .onboarding-repos { margin-top: 10px; }
+.onboarding-installation { color: var(--muted); font-size: 11px; line-height: 1.5; }.onboarding-installation a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .onboarding-repo { display: flex; gap: 14px; width: 100%; padding: 14px; text-align: left; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--surface-2); }
 .onboarding-repo:hover, .onboarding-repo.selected { border-color: var(--accent); }
 .repo-select-indicator { display: grid; place-items: center; width: 17px; height: 17px; flex: none; margin-top: 2px; border: 1px solid var(--soft); border-radius: 50%; }
@@ -241,6 +232,9 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .modal-section-heading button:disabled { opacity: .5; cursor: default; }
 .modal-status, .modal-guidance { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: var(--surface-2); color: var(--muted); font-size: 11px; line-height: 1.6; }
 .modal-guidance strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 5px; }.modal-guidance p { margin: 0; }
+.modal-installations { margin-top: 17px; }
+.modal-installation { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--border); padding-top: 9px; margin-top: 9px; }
+.modal-installation a { color: var(--text); white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 .repo-source { border: 1px solid var(--border); border-radius: 4px; padding: 3px 5px; color: var(--soft); font-size: 10px; }
 
 /* Workspace */

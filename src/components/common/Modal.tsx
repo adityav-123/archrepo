@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
-export function Modal({ title, eyebrow = 'LOCAL DEMO', onClose, children }: { title: string; eyebrow?: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, eyebrow = 'ARCHREPO', onClose, children }: { title: string; eyebrow?: string; onClose: () => void; children: ReactNode }) {
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     closeRef.current?.focus()

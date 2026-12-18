@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { getRepositoryTree, GitHubApiError, listRepositories } from './github.mjs'
+import { getRepositoryInsight, getRepositoryTree, GitHubApiError, listRepositories } from './github.mjs'
 
 const STATE_COOKIE = 'archrepo_oauth_state'
 const SESSION_COOKIE = 'archrepo_session'
@@ -66,7 +66,7 @@ export function createAuthHandler({ clientId, clientSecret, appOrigin, fetchImpl
     const url = new URL(request.url || '/', origin)
     const path = url.pathname
     if (path === '/auth/github' && request.method === 'GET') {
-      if (!clientId || !clientSecret) return redirect(response, '/login?error=not_configured')
+      if (!clientId || !clientSecret) return redirect(response, '/?error=not_configured')
       const state = randomBytes(32).toString('base64url')
       const authorize = new URL('https://github.com/login/oauth/authorize')
       authorize.searchParams.set('client_id', clientId)
@@ -78,10 +78,10 @@ export function createAuthHandler({ clientId, clientSecret, appOrigin, fetchImpl
     if (path === '/auth/github/callback' && request.method === 'GET') {
       const expected = cookies(request)[STATE_COOKIE]
       response.setHeader('Set-Cookie', stateCookie('', 0))
-      if (!matchesState(url.searchParams.get('state'), expected)) return redirect(response, '/login?error=invalid_state')
-      if (url.searchParams.has('error')) return redirect(response, '/login?error=access_denied')
+      if (!matchesState(url.searchParams.get('state'), expected)) return redirect(response, '/?error=invalid_state')
+      if (url.searchParams.has('error')) return redirect(response, '/?error=access_denied')
       const code = url.searchParams.get('code')
-      if (!code || !clientId || !clientSecret) return redirect(response, '/login?error=exchange_failed')
+      if (!code || !clientId || !clientSecret) return redirect(response, '/?error=exchange_failed')
 
       try {
         const tokenResponse = await fetchImpl('https://github.com/login/oauth/access_token', {
@@ -121,7 +121,7 @@ export function createAuthHandler({ clientId, clientSecret, appOrigin, fetchImpl
         response.setHeader('Set-Cookie', [stateCookie('', 0), sessionCookie(sessionId, Math.floor(tokenLifetime))])
         return redirect(response, '/dashboard')
       } catch {
-        return redirect(response, '/login?error=exchange_failed')
+        return redirect(response, '/?error=exchange_failed')
       }
     }
 
@@ -143,6 +143,16 @@ export function createAuthHandler({ clientId, clientSecret, appOrigin, fetchImpl
       const repo = url.searchParams.get('repo') || ''
       if (!/^[a-z\d-]{1,39}$/i.test(owner) || !/^[a-z\d._-]{1,100}$/i.test(repo)) return json(response, 400, { error: 'Invalid repository name.' })
       try { return json(response, 200, await getRepositoryTree(fetchImpl, session.accessToken, owner, repo)) }
+      catch (error) { return githubError(response, error) }
+    }
+
+    if (path === '/api/github/insight' && request.method === 'GET') {
+      const session = currentSession(request)
+      if (!session) return json(response, 401, { error: 'Sign in with GitHub to see repository metrics.' })
+      const owner = url.searchParams.get('owner') || ''
+      const repo = url.searchParams.get('repo') || ''
+      if (!/^[a-z\d-]{1,39}$/i.test(owner) || !/^[a-z\d._-]{1,100}$/i.test(repo)) return json(response, 400, { error: 'Invalid repository name.' })
+      try { return json(response, 200, await getRepositoryInsight(fetchImpl, session.accessToken, owner, repo)) }
       catch (error) { return githubError(response, error) }
     }
 

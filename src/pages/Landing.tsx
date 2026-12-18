@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Brand } from '../components/common/Brand'
 import { HalftoneBackground } from '../components/common/HalftoneBackground'
 import { LandingSignInPanel } from '../components/common/LandingSignInPanel'
@@ -8,8 +9,14 @@ import '../Landing.css'
 const BACKGROUND_VIDEO = '/landing-background.mp4'
  
 export function Landing() {
-  const [panelOpen, setPanelOpen] = useState(false)
-  const closePanel = useCallback(() => setPanelOpen(false), [])
+  const [params, setParams] = useSearchParams()
+  const error = params.get('error')
+  const [manualPanelOpen, setManualPanelOpen] = useState(false)
+  const panelOpen = manualPanelOpen || Boolean(error || params.has('signin'))
+  const closePanel = useCallback(() => {
+    setManualPanelOpen(false)
+    if (params.has('error') || params.has('signin')) setParams({}, { replace: true })
+  }, [params, setParams])
 
   return (
     <div className="lp">
@@ -24,10 +31,10 @@ export function Landing() {
           <a className="lp-chip lp-chip-link" href="https://github.com/adityav-123/archrepo.git" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <button type="button" className="lp-chip lp-chip-link" onClick={() => setPanelOpen(true)}>
+          <button type="button" className="lp-chip lp-chip-link" onClick={() => setManualPanelOpen(true)}>
             Sign in
           </button>
-          <button type="button" className="lp-chip lp-chip-link lp-chip-solid" onClick={() => setPanelOpen(true)}>
+          <button type="button" className="lp-chip lp-chip-link lp-chip-solid" onClick={() => setManualPanelOpen(true)}>
             Get started
           </button>
         </nav>
@@ -41,7 +48,7 @@ export function Landing() {
         </h1>
         <p>An open-source workspace for exploring unfamiliar projects. Early preview.</p>
       </main>
-      <LandingSignInPanel open={panelOpen} onClose={closePanel} />
+      <LandingSignInPanel open={panelOpen} onClose={closePanel} error={error} />
     </div>
   )
 }

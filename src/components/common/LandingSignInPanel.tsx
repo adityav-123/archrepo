@@ -6,9 +6,17 @@ import { useAuth } from '../../contexts/AuthContext'
 type Props = {
   open: boolean
   onClose: () => void
+  error?: string | null
 }
 
-export function LandingSignInPanel({ open, onClose }: Props) {
+const errors: Record<string, string> = {
+  not_configured: 'GitHub sign in is not configured yet. Add your GitHub App credentials to .env.local and restart the server.',
+  invalid_state: 'The sign in session expired or could not be verified. Please try again.',
+  access_denied: 'GitHub authorization was cancelled. You can try again whenever you are ready.',
+  exchange_failed: 'We could not complete GitHub sign in. Please try again.',
+}
+
+export function LandingSignInPanel({ open, onClose, error }: Props) {
   const { isSignedIn, signIn } = useAuth()
   const navigate = useNavigate()
   const panelRef = useRef<HTMLElement>(null)
@@ -72,7 +80,8 @@ export function LandingSignInPanel({ open, onClose }: Props) {
           <div className="lp-panel-icon"><GitBranch size={25} strokeWidth={1.6} /></div>
           <p className="lp-panel-kicker">WELCOME TO ARCHREPO</p>
           <h2 id="lp-panel-title">Your codebase,<br />in focus.</h2>
-          <p className="lp-panel-description">Sign in with GitHub to explore the workspace and sample repositories.</p>
+          <p className="lp-panel-description">Sign in with GitHub to explore your repositories and codebase activity.</p>
+          {error && <p className="lp-panel-error" role="alert">{errors[error] || errors.exchange_failed}</p>}
           <button type="button" className="lp-panel-cta" onClick={continueToDashboard}>
             <GitBranch size={18} />
             <span>{isSignedIn ? 'Continue to dashboard' : 'Continue with GitHub'}</span>
